@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PrintDoctor.Data;
+using PrintDoctor.Repositories;
+using PrintDoctor.Services;
 
 namespace PrintDoctor
 {
@@ -16,9 +18,30 @@ namespace PrintDoctor
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
+
+
+            // Return 401 for the API instead of redirecting to the login page
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    if (context.Request.Path.StartsWithSegments("/api"))
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    else
+                        context.Response.Redirect(context.RedirectUri);
+                    return Task.CompletedTask;
+                };
+            });
+
+            // Inject repositories and services, like the Blog project
+            builder.Services.AddScoped<IPrintCheckRepository, PrintCheckRepository>();
+            builder.Services.AddScoped<IImageRepository, CloudinaryImageRepository>();
+            builder.Services.AddScoped<IAiFeedbackService, FakeAiFeedbackService>();   // swap to Codex later
+
+
 
             var app = builder.Build();
 
@@ -39,6 +62,7 @@ namespace PrintDoctor
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
