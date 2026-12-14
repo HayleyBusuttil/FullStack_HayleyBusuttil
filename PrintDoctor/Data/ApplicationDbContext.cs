@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PrintDoctor.Models.Domain;
 
 namespace PrintDoctor.Data
 {
@@ -9,5 +10,8 @@ namespace PrintDoctor.Data
             : base(options)
         {
         }
+
+        public DbSet<PrintCheck> PrintChecks { get; set; }
+        public DbSet<Printer> Printers { get; set; }
     }
 }
