@@ -1,0 +1,42 @@
+﻿<h1>Check a print</h1>
+<p>Upload a photo of the failed print.</p>
+
+<form id="analyseForm">
+    <input type="file" name="file" accept="image/*" class="form-control mb-2" />
+    <select name="filament" class="form-select mb-2">
+        <option value="">Filament (optional)</option>
+        <option>PLA</option>
+        <option>PETG</option>
+        <option>ABS</option>
+        <option>TPU</option>
+    </select>
+    <button type="submit" class="btn btn-success w-100">Analyse print</button>
+</form>
+
+<div id="message" class="mt-3"></div>
+<img id="preview" class="img-fluid mt-3" />
+<pre id="result" class="mt-3"></pre>
+
+@section Scripts {
+    <script>
+        document.getElementById('analyseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = document.getElementById('message');
+            message.textContent = 'Analysing...';
+
+            const response = await fetch('/api/analyse', {
+                method: 'POST',
+                body: new FormData(e.target)
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                message.textContent = data.error ?? `Error ${response.status}`;
+                return;
+            }
+            message.textContent = 'Saved to your history';
+            document.getElementById('preview').src = data.imageUrl;
+            document.getElementById('result').textContent = data.feedback;
+        });
+    </script>
+}
