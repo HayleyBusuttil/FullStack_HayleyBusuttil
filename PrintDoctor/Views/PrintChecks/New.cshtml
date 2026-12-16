@@ -1,4 +1,8 @@
-﻿<h1>Check a print</h1>
+﻿@{
+    ViewData["Title"] = "Check a print";
+}
+
+<h1>Check a print</h1>
 <p>Upload a photo of the failed print.</p>
 
 <form id="analyseForm">
@@ -14,19 +18,24 @@
 </form>
 
 <div id="message" class="mt-3"></div>
-<img id="preview" class="img-fluid mt-3" />
-<pre id="result" class="mt-3"></pre>
 
 @section Scripts {
     <script>
-        document.getElementById('analyseForm').addEventListener('submit', async (e) => {
+        const form = document.getElementById('analyseForm');
+        const message = document.getElementById('message');
+
+        if (!(form instanceof HTMLFormElement) || !(message instanceof HTMLElement)) {
+            throw new Error('The analysis form or message element could not be found.');
+        }
+
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const message = document.getElementById('message');
             message.textContent = 'Analysing...';
 
+            // Send the form (image + filament) to the API; the session cookie goes with it
             const response = await fetch('/api/analyse', {
                 method: 'POST',
-                body: new FormData(e.target)
+                body: new FormData(form)
             });
             const data = await response.json().catch(() => ({}));
 
@@ -34,9 +43,9 @@
                 message.textContent = data.error ?? `Error ${response.status}`;
                 return;
             }
-            message.textContent = 'Saved to your history';
-            document.getElementById('preview').src = data.imageUrl;
-            document.getElementById('result').textContent = data.feedback;
+
+            // Success: open the saved result
+            window.location.href = '/PrintChecks/Details/' + data.id + '?saved=true';
         });
     </script>
 }
