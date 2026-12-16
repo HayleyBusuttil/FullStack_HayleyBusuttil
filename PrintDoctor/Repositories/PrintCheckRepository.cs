@@ -1,4 +1,5 @@
-﻿using PrintDoctor.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using PrintDoctor.Data;
 using PrintDoctor.Models.Domain;
 
 namespace PrintDoctor.Repositories
@@ -19,18 +20,22 @@ namespace PrintDoctor.Repositories
             return check;
         }
 
+        // Only this user's checks, newest first, with their printer loaded
         public IEnumerable<PrintCheck> GetAllForUser(string userId)
         {
             return db.PrintChecks
+                .Include(c => c.Printer)
                 .Where(c => c.UserId == userId)
                 .OrderByDescending(c => c.CreatedAt)
                 .ToList();
         }
 
+        // Ownership check: returns the record only if this user owns it, otherwise null
         public PrintCheck? GetForUser(Guid id, string userId)
         {
-            // Ownership check happens here, on the server
-            return db.PrintChecks.FirstOrDefault(c => c.Id == id && c.UserId == userId);
+            return db.PrintChecks
+                .Include(c => c.Printer)
+                .FirstOrDefault(c => c.Id == id && c.UserId == userId);
         }
     }
 }
