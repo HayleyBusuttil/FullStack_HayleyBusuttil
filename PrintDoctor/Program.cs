@@ -39,7 +39,8 @@ namespace PrintDoctor
             // Inject repositories and services, like the Blog project
             builder.Services.AddScoped<IPrintCheckRepository, PrintCheckRepository>();
             builder.Services.AddScoped<IImageRepository, CloudinaryImageRepository>();
-            builder.Services.AddScoped<IAiFeedbackService, CodexAiFeedbackService>();   // swap to Codex later
+            builder.Services.AddScoped<IAiFeedbackService, CodexAiFeedbackService>();
+            builder.Services.AddScoped<IPrinterRepository, PrinterRepository>();
 
 
 
