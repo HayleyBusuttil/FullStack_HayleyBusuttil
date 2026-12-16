@@ -2,7 +2,7 @@
 {
     public class FakeAiFeedbackService : IAiFeedbackService
     {
-        public Task<string> AnalyseAsync(string imagePath, string? filament)
+        public Task<string> AnalyseAsync(string imagePath, string? filament, string? printerInfo)
         {
             var json = """
         {

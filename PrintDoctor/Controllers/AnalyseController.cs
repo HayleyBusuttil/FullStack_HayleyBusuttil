@@ -57,7 +57,7 @@ namespace PrintDoctor.Controllers
                 using (var stream = System.IO.File.Create(tempPath))
                     await file.CopyToAsync(stream);
 
-                feedback = await aiService.AnalyseAsync(tempPath, filament);
+                feedback = await aiService.AnalyseAsync(tempPath, filament, null);
             }
             catch (AiUnavailableException ex)
             {
