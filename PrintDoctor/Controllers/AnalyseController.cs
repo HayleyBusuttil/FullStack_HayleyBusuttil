@@ -68,7 +68,9 @@ namespace PrintDoctor.Controllers
                 System.IO.File.Delete(tempPath);
             }
 
-            // 5. Save for this user
+            // 5. Read the defect name out of the AI's JSON, then save for this user
+            var parsed = FeedbackParser.Parse(feedback);
+
             var check = printCheckRepository.Add(new PrintCheck
             {
                 UserId = userId,
@@ -76,11 +78,12 @@ namespace PrintDoctor.Controllers
                 ImagePublicId = image.PublicId,
                 ImageUrl = image.Url,
                 Filament = filament,
+                Defect = parsed?.Defect,   // the defect or return null if parsing faield
                 Feedback = feedback
             });
 
             // 6. 200 OK with the feedback
-            return Ok(new { id = check.Id, imageUrl = check.ImageUrl, feedback });
+            return Ok(new { id = check.Id, imageUrl = check.ImageUrl, defect = check.Defect, feedback });
         }
     }
 }
