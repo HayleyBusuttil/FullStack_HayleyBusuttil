@@ -1,0 +1,24 @@
+﻿@model IEnumerable<PrintCheck>
+@{
+    ViewData["Title"] = "My history";
+}
+
+<h1>My history</h1>
+
+<table class="table align-middle">
+    <thead>
+        <tr><th>Photo</th><th>Defect</th><th>Printer</th><th>Date</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td><img src="@CloudinaryUrls.Thumbnail(c.ImageUrl)" class="rounded" alt="Print photo" /></td>
+                <td>@(c.Defect ?? "Unknown")</td>
+                <td>@(c.Printer?.Name ?? "-")</td>
+                <td>@c.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</td>
+                <td><a asp-action="Details" asp-route-id="@c.Id">View result</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
