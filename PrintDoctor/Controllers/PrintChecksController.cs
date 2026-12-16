@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using PrintDoctor.Repositories;
 using System.Security.Claims;
+using PrintDoctor.Models.ViewModels;
+using PrintDoctor.Services;
 
 namespace PrintDoctor.Controllers
 {
@@ -27,6 +29,22 @@ namespace PrintDoctor.Controllers
         {
             var checks = printCheckRepository.GetAllForUser(UserId);
             return View(checks);
+        }
+
+        public IActionResult Details(Guid id, bool saved = false)
+        {
+            // Ownership check on the server: null if it doesn't exist OR isn't this user's
+            var check = printCheckRepository.GetForUser(id, UserId);
+            if (check == null)
+                return NotFound();
+
+            var model = new PrintCheckDetailsViewModel
+            {
+                Check = check,
+                Feedback = FeedbackParser.Parse(check.Feedback),
+                JustSaved = saved
+            };
+            return View(model);
         }
     }
 }

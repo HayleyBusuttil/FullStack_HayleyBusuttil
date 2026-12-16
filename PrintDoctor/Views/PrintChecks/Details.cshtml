@@ -1,0 +1,68 @@
+﻿@model PrintCheckDetailsViewModel
+@{
+    ViewData["Title"] = "Print feedback";
+    var f = Model.Feedback;
+}
+
+<h1>Print feedback</h1>
+
+@if (Model.JustSaved)
+{
+    <div class="alert alert-success">Saved to your history</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <img src="@CloudinaryUrls.Large(Model.Check.ImageUrl)" class="img-fluid rounded mb-1" alt="Original photo" />
+        <p class="small text-muted">Original</p>
+        <img src="@CloudinaryUrls.Inspection(Model.Check.ImageUrl)" class="img-fluid rounded mb-1" alt="Inspection view" />
+        <p class="small text-muted">Inspection view (sharpened, higher contrast)</p>
+    </div>
+
+    <div class="col-md-6">
+        @if (f == null)
+        {
+            <pre>@Model.Check.Feedback</pre>
+        }
+        else
+        {
+            <h2>@f.Defect</h2>
+            <span class="badge bg-secondary mb-3">Confidence: @f.Confidence</span>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>What I can see</h5>
+                    <p class="mb-0">@f.WhatICanSee</p>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>Why it happens</h5>
+                    <p class="mb-0">@f.WhyItHappens</p>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>Fix it</h5>
+                    <ul class="mb-0">
+                        @foreach (var fix in f.Fixes)
+                        {
+                            <li>@fix</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <p class="small text-muted">A photo alone cannot confirm the cause.</p>
+        }
+
+        <p class="small text-muted">
+            @(Model.Check.Filament ?? "Unknown filament") ·
+            @(Model.Check.Printer?.Name ?? "No printer") ·
+            @Model.Check.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")
+        </p>
+        <a asp-action="History" class="btn btn-success">View history</a>
+    </div>
+</div>
