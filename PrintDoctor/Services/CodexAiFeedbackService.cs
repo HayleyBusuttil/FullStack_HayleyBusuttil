@@ -35,6 +35,7 @@ namespace PrintDoctor.Services
                 (string.IsNullOrEmpty(printerInfo) ? "" : $"Printer: {printerInfo}. ") +
                 "Identify the main defect (e.g. stringing, warping, layer shift, under-extrusion, spaghetti, " +
                 "elephant's foot, poor bed adhesion, or 'No obvious defect'). " +
+                "Write the defect name in Title Case, e.g. \"Stringing\" or \"Layer Shift\". " +
                 "Reply with ONLY a JSON object, no markdown, in this exact shape: " +
                 "{\"defect\": string, \"whatICanSee\": string, \"whyItHappens\": string, " +
                 "\"fixes\": [string], \"confidence\": \"Low\" | \"Medium\" | \"High\"}. " +

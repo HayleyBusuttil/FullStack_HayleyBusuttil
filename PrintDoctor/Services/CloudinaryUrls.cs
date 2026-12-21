@@ -12,6 +12,6 @@
         public static string Large(string url) => Transform(url, "c_limit,w_700");
 
         // Sharpen and contrast the image so strings and layer lines stand out
-        public static string Inspection(string url) => Transform(url, "c_limit,w_700/e_sharpen:150/e_contrast:40");
+        public static string Inspection(string url) => Transform(url, "c_limit,w_700/e_grayscale/e_sharpen:400/e_contrast:70");
     }
 }
