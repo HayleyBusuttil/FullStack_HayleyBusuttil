@@ -7,6 +7,7 @@
 
 <form id="analyseForm">
     <input type="file" name="file" accept="image/*" class="form-control mb-2" />
+
     <select name="filament" class="form-select mb-2">
         <option value="">Filament (optional)</option>
         <option>PLA</option>
@@ -14,6 +15,7 @@
         <option>ABS</option>
         <option>TPU</option>
     </select>
+
     <select name="printerId" class="form-select mb-2">
         <option value="">Printer (optional)</option>
         @foreach (var p in (IEnumerable<Printer>)ViewBag.Printers)
@@ -21,6 +23,7 @@
             <option value="@p.Id">@p.Name (@p.Model)</option>
         }
     </select>
+
     <button type="submit" class="btn btn-success w-100">Analyse print</button>
 </form>
 
@@ -28,31 +31,43 @@
 
 @section Scripts {
     <script>
+        // Find the form elements; the instanceof checks keep Visual Studio's checker happy
         const form = document.getElementById('analyseForm');
         const message = document.getElementById('message');
-
-        if (!(form instanceof HTMLFormElement) || !(message instanceof HTMLElement)) {
-            throw new Error('The analysis form or message element could not be found.');
+        const button = form ? form.querySelector('button') : null;
+        if (!(form instanceof HTMLFormElement) || !(message instanceof HTMLElement) || !(button instanceof HTMLButtonElement)) {
+            throw new Error('Upload form elements not found.');
         }
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            message.textContent = 'Analysing...';
 
-            // Send the form (image + filament) to the API; the session cookie goes with it
-            const response = await fetch('/api/analyse', {
-                method: 'POST',
-                body: new FormData(form)
-            });
-            const data = await response.json().catch(() => ({}));
+            // Loading state
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analysing your print...';
+            message.className = 'mt-3 text-muted';
+            message.textContent = 'This can take up to a minute.';
 
-            if (!response.ok) {
-                message.textContent = data.error ?? `Error ${response.status}`;
-                return;
+            try {
+                // Send image + filament + printer to the API (session cookie goes with it)
+                const response = await fetch('/api/analyse', { method: 'POST', body: new FormData(form) });
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    message.className = 'mt-3 text-danger';
+                    message.textContent = data.error ?? `Something went wrong (${response.status}).`;
+                    return;
+                }
+
+                // Success: open the saved result
+                window.location.href = '/PrintChecks/Details/' + data.id + '?saved=true';
+            } catch {
+                message.className = 'mt-3 text-danger';
+                message.textContent = 'Could not reach the server.';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Analyse print';
             }
-
-            // Success: open the saved result
-            window.location.href = '/PrintChecks/Details/' + data.id + '?saved=true';
         });
     </script>
 }
