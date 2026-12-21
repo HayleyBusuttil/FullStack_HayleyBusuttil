@@ -1,8 +1,77 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero rounded-4 p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge rounded-pill badge-soft mb-3">AI help for failed 3D prints</span>
+            <h1 class="display-5 fw-bold mb-3">Find out why your print failed.</h1>
+            <p class="lead text-muted mb-4">
+                Upload a photo of a failed print. PrintDoctor tells you what went wrong, why it happened,
+                and exactly what to change next time.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="PrintChecks" asp-action="New" class="btn btn-success btn-lg me-2">Check a print</a>
+                <a asp-controller="PrintChecks" asp-action="History" class="btn btn-outline-success btn-lg">My history</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-success btn-lg me-2">Get started</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-success btn-lg">Log in</a>
+            }
+        </div>
+        <div class="col-lg-5">
+            <div class="card hero-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h4 mb-0">Stringing</h2>
+                    <span class="badge bg-success">Confidence: High</span>
+                </div>
+                <p class="text-muted small mb-3">Thin plastic threads between the towers.</p>
+                <div class="fw-semibold small mb-1">Fix it</div>
+                <ol class="small mb-0 ps-3">
+                    <li>Increase retraction to 0.8 mm</li>
+                    <li>Lower nozzle temperature by 5–10 °C</li>
+                    <li>Dry your filament</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<h2 class="h4 mb-3">How it works</h2>
+<div class="row g-3 mb-5">
+    <div class="col-md-4">
+        <div class="card step-card h-100 p-4">
+            <div class="step-number">1</div>
+            <h3 class="h6 fw-bold">Snap a photo</h3>
+            <p class="text-muted small mb-0">Take a clear, well-lit photo of the failed print, close up on the problem.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card step-card h-100 p-4">
+            <div class="step-number">2</div>
+            <h3 class="h6 fw-bold">Get a diagnosis</h3>
+            <p class="text-muted small mb-0">The AI names the defect, explains the cause and suggests 2–3 concrete fixes.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card step-card h-100 p-4">
+            <div class="step-number">3</div>
+            <h3 class="h6 fw-bold">Learn your patterns</h3>
+            <p class="text-muted small mb-0">Your history shows which problems keep coming back, per printer.</p>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Problems it can spot</h2>
+<div class="d-flex flex-wrap gap-2">
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Stringing</span>
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Warping</span>
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Layer shift</span>
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Under-extrusion</span>
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Spaghetti</span>
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Elephant's foot</span>
+    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Poor bed adhesion</span>
 </div>

@@ -24,6 +24,7 @@ namespace PrintDoctor.Repositories
         public IEnumerable<Printer> GetAllForUser(string userId)
         {
             return db.Printers
+                .Include(p => p.PrintChecks)
                 .Where(p => p.UserId == userId)
                 .OrderBy(p => p.Name)
                 .ToList();

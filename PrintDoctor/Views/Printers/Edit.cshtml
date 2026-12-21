@@ -1,27 +1,53 @@
-﻿@model EditPrinterRequest
+@model EditPrinterRequest
 @{
     ViewData["Title"] = "Edit printer";
 }
 
-<h1>Edit printer</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <a asp-action="List" class="text-decoration-none small">&larr; Back to my printers</a>
+        <div class="card form-card mt-2">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">Edit printer</h1>
+                <p class="text-muted mb-4">Update this printer's details.</p>
 
-<form method="post">
-    <input type="hidden" asp-for="Id" />
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+                <form method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold">Nickname</label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Ferb" />
+                        <div class="form-text">Shown in your history and on the upload page.</div>
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Model" class="form-label fw-semibold">Printer model</label>
+                        <input asp-for="Model" class="form-control" placeholder="e.g. Bambu Lab A1 mini" />
+                        <span asp-validation-for="Model" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="NozzleSize" class="form-label fw-semibold">Nozzle size</label>
+                        <div class="input-group">
+                            <input asp-for="NozzleSize" class="form-control" step="0.05" min="0.1" max="1.2" />
+                            <span class="input-group-text">mm</span>
+                        </div>
+                        <div class="form-text">Most printers ship with a 0.4 mm nozzle.</div>
+                        <span asp-validation-for="NozzleSize" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success px-4">Save changes</button>
+                        <a asp-action="List" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Model" class="form-label"></label>
-        <input asp-for="Model" class="form-control" />
-        <span asp-validation-for="Model" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="NozzleSize" class="form-label">Nozzle size (mm)</label>
-        <input asp-for="NozzleSize" class="form-control" step="0.05" />
-        <span asp-validation-for="NozzleSize" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-success">Save changes</button>
-    <a asp-action="List" class="btn btn-link">Cancel</a>
-</form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

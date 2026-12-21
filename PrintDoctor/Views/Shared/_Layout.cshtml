@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -9,26 +9,40 @@
     <link rel="stylesheet" href="~/PrintDoctor.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        // Used to highlight the page you're on in the navbar
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        string Active(string c, string? a = null) =>
+            controller == c && (a == null || action == a) ? "active" : "";
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">PrintDoctor</a>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom app-navbar mb-4">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3v18" /><path d="M3 12h18" />
+                        </svg>
+                    </span>
+                    PrintDoctor
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav flex-grow-1 ms-sm-4">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="PrintChecks" asp-action="New">New check</a>
+                                <a class="nav-link @Active("PrintChecks", "New")" asp-area="" asp-controller="PrintChecks" asp-action="New">New check</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="PrintChecks" asp-action="History">History</a>
+                                <a class="nav-link @Active("PrintChecks", "History")" asp-area="" asp-controller="PrintChecks" asp-action="History">History</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Printers" asp-action="List">Printers</a>
+                                <a class="nav-link @Active("Printers")" asp-area="" asp-controller="Printers" asp-action="List">Printers</a>
                             </li>
                         }
                     </ul>
@@ -37,17 +51,20 @@
             </div>
         </nav>
     </header>
+
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-5">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PrintDoctor - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="border-top footer text-muted bg-white">
+        <div class="container d-flex justify-content-between">
+            <span>&copy; 2026 PrintDoctor</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted">Privacy</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
