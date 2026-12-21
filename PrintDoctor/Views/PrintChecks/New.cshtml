@@ -14,6 +14,13 @@
         <option>ABS</option>
         <option>TPU</option>
     </select>
+    <select name="printerId" class="form-select mb-2">
+        <option value="">Printer (optional)</option>
+        @foreach (var p in (IEnumerable<Printer>)ViewBag.Printers)
+        {
+            <option value="@p.Id">@p.Name (@p.Model)</option>
+        }
+    </select>
     <button type="submit" class="btn btn-success w-100">Analyse print</button>
 </form>
 

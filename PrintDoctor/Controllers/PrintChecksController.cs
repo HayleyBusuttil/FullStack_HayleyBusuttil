@@ -11,17 +11,20 @@ namespace PrintDoctor.Controllers
     public class PrintChecksController : Controller
     {
         private IPrintCheckRepository printCheckRepository;
+        private IPrinterRepository printerRepository;
 
-        public PrintChecksController(IPrintCheckRepository pcr)
+        public PrintChecksController(IPrintCheckRepository pcr, IPrinterRepository pr)
         {
             printCheckRepository = pcr;
+            printerRepository = pr;
         }
 
-        // The signed-in user's id, read from the session cookie
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
         public IActionResult New()
         {
+            // Only this user's printers appear in the dropdown
+            ViewBag.Printers = printerRepository.GetAllForUser(UserId);
             return View();
         }
 
