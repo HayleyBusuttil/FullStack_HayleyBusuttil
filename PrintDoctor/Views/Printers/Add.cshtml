@@ -1,0 +1,26 @@
+﻿@model AddPrinterRequest
+@{
+    ViewData["Title"] = "Add printer";
+}
+
+<h1>Add printer</h1>
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="My Ender" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Model" class="form-label"></label>
+        <input asp-for="Model" class="form-control" placeholder="Creality Ender 3 V3" />
+        <span asp-validation-for="Model" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="NozzleSize" class="form-label">Nozzle size (mm)</label>
+        <input asp-for="NozzleSize" class="form-control" step="0.05" />
+        <span asp-validation-for="NozzleSize" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="List" class="btn btn-link">Cancel</a>
+</form>

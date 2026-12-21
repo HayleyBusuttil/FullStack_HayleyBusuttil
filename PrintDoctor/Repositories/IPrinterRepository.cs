@@ -7,5 +7,7 @@ namespace PrintDoctor.Repositories
         Printer Add(Printer printer);
         IEnumerable<Printer> GetAllForUser(string userId);
         Printer? GetForUser(Guid id, string userId);
+        Printer? Update(Printer printer, string userId);
+        Printer? Delete(Guid id, string userId);
     }
 }

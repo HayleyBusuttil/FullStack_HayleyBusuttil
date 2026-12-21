@@ -1,5 +1,6 @@
 ﻿using PrintDoctor.Data;
 using PrintDoctor.Models.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace PrintDoctor.Repositories
 {
@@ -32,6 +33,38 @@ namespace PrintDoctor.Repositories
         public Printer? GetForUser(Guid id, string userId)
         {
             return db.Printers.FirstOrDefault(p => p.Id == id && p.UserId == userId);
+        }
+
+        // Only updates if the printer belongs to this user; null otherwise
+        public Printer? Update(Printer printer, string userId)
+        {
+            var existing = GetForUser(printer.Id, userId);
+            if (existing == null)
+                return null;
+
+            existing.Name = printer.Name;
+            existing.Model = printer.Model;
+            existing.NozzleSize = printer.NozzleSize;
+            db.SaveChanges();
+            return existing;
+        }
+
+        // Only deletes if the printer belongs to this user; null otherwise
+        public Printer? Delete(Guid id, string userId)
+        {
+            var existing = db.Printers
+                .Include(p => p.PrintChecks)
+                .FirstOrDefault(p => p.Id == id && p.UserId == userId);
+            if (existing == null)
+                return null;
+
+            // Keep the user's history: checks that used this printer just lose the link
+            foreach (var check in existing.PrintChecks)
+                check.PrinterId = null;
+
+            db.Printers.Remove(existing);
+            db.SaveChanges();
+            return existing;
         }
     }
 }
