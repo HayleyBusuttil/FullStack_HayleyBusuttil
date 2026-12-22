@@ -1,103 +1,120 @@
 @model PrintCheckDetailsViewModel
 @{
-    ViewData["Title"] = "Print feedback";
+    ViewData["Title"] = "Diagnostic result";
     var f = Model.Feedback;
 
-    var confidenceClass = f?.Confidence switch
+    // How full the confidence bar is
+    var confidenceWidth = f?.Confidence switch
     {
-        "High" => "bg-success",
-        "Medium" => "bg-warning text-dark",
-        _ => "bg-secondary"
+        "High" => 100,
+        "Medium" => 66,
+        _ => 33
     };
+
+    // Clean prints get a green pill, defects an amber one
+    var isClean = f?.Defect == "No Obvious Defect";
 }
 
-<a asp-action="History" class="text-decoration-none small">&larr; Back to history</a>
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <a asp-action="History" class="back-link">&larr; Back to history</a>
+        <h1>Print diagnostics</h1>
+        <p>Find defects and improve your next print.</p>
+    </div>
+</div>
 
 @if (Model.JustSaved)
 {
-    <div class="alert alert-success d-flex align-items-center gap-2 mt-3">
+    <div class="alert alert-success d-flex align-items-center gap-2">
         <strong>Saved.</strong> This result is now in your history.
     </div>
 }
 
-<div class="row g-4 mt-1">
-    <!-- Photos -->
-    <div class="col-lg-5">
-        <div class="card p-3">
-            <ul class="nav nav-pills nav-fill mb-3" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#original" type="button" role="tab">Original</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#inspection" type="button" role="tab">Inspection view</button>
-                </li>
-            </ul>
+<div class="row g-4">
+    <!-- Print image -->
+    <div class="col-lg-6">
+        <div class="card h-100 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="card-title-lg mb-0">Print image</h2>
+                <ul class="nav nav-pills seg" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#original" type="button" role="tab">Original</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#inspection" type="button" role="tab">Inspection view</button>
+                    </li>
+                </ul>
+            </div>
             <div class="tab-content">
                 <div class="tab-pane fade show active" id="original" role="tabpanel">
-                    <img src="@CloudinaryUrls.Large(Model.Check.ImageUrl)" class="img-fluid rounded-3 w-100" alt="Original photo" />
+                    <img src="@CloudinaryUrls.Large(Model.Check.ImageUrl)" class="result-img" alt="Original photo" />
                 </div>
                 <div class="tab-pane fade" id="inspection" role="tabpanel">
-                    <img src="@CloudinaryUrls.Inspection(Model.Check.ImageUrl)" class="img-fluid rounded-3 w-100" alt="Inspection view" />
+                    <img src="@CloudinaryUrls.Inspection(Model.Check.ImageUrl)" class="result-img" alt="Inspection view" />
                     <p class="small text-muted mt-2 mb-0">Grayscale, sharpened and higher contrast so strings and layer lines stand out.</p>
                 </div>
             </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <span class="badge rounded-pill badge-soft">@(Model.Check.Filament ?? "Unknown filament")</span>
-            <span class="badge rounded-pill badge-soft">@(Model.Check.Printer?.Name ?? "No printer")</span>
-            <span class="badge rounded-pill badge-soft">@Model.Check.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</span>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <span class="pill">@(Model.Check.Filament ?? "Unknown filament")</span>
+                <span class="pill">@(Model.Check.Printer?.Name ?? "No printer")</span>
+                <span class="pill">@Model.Check.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</span>
+            </div>
         </div>
     </div>
 
-    <!-- Feedback -->
-    <div class="col-lg-7">
-        @if (f == null)
-        {
-            <div class="card p-4">
-                <h2 class="h5">AI feedback</h2>
+    <!-- Diagnostic result -->
+    <div class="col-lg-6">
+        <div class="card h-100 p-4">
+            <h2 class="card-title-lg mb-3">Diagnostic result</h2>
+
+            @if (f == null)
+            {
                 <pre class="mb-0 small">@Model.Check.Feedback</pre>
-            </div>
-        }
-        else
-        {
-            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                <h1 class="mb-0">@f.Defect</h1>
-                <span class="badge @confidenceClass">Confidence: @f.Confidence</span>
-            </div>
+            }
+            else
+            {
+                if (isClean)
+                {
+                    <span class="pill pill-good mb-2">No defect found</span>
+                }
+                else
+                {
+                    <span class="pill pill-warn mb-2">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg>
+                        Defect detected
+                    </span>
+                }
 
-            <div class="card feedback-card mb-3">
-                <div class="card-body">
-                    <h2 class="h6 feedback-title">What I can see</h2>
-                    <p class="mb-0">@f.WhatICanSee</p>
+                <h3 class="defect-title">@f.Defect</h3>
+
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Confidence: <strong class="text-body">@f.Confidence</strong></span>
                 </div>
-            </div>
-
-            <div class="card feedback-card mb-3">
-                <div class="card-body">
-                    <h2 class="h6 feedback-title">Why it happens</h2>
-                    <p class="mb-0">@f.WhyItHappens</p>
+                <div class="confidence-bar mb-4">
+                    <div class="confidence-fill" style="width: @(confidenceWidth)%"></div>
                 </div>
+
+                <h4 class="sub-title">What I can see</h4>
+                <p>@f.WhatICanSee</p>
+
+                <h4 class="sub-title">Why it happens</h4>
+                <p>@f.WhyItHappens</p>
+
+                <h4 class="sub-title">Recommended fixes</h4>
+                <ol class="fix-list">
+                    @foreach (var fix in f.Fixes)
+                    {
+                        <li>@fix</li>
+                    }
+                </ol>
+
+                <p class="small text-muted">A photo alone cannot confirm the cause. Try one fix at a time.</p>
+            }
+
+            <div class="row g-2 mt-auto pt-2">
+                <div class="col-sm-6"><a asp-action="New" class="btn btn-primary btn-lg w-100">Run new check</a></div>
+                <div class="col-sm-6"><a asp-action="History" class="btn btn-outline-secondary btn-lg w-100">View history</a></div>
             </div>
-
-            <div class="card feedback-card fix-card mb-3">
-                <div class="card-body">
-                    <h2 class="h6 feedback-title">Fix it</h2>
-                    <ol class="fix-list mb-0">
-                        @foreach (var fix in f.Fixes)
-                        {
-                            <li>@fix</li>
-                        }
-                    </ol>
-                </div>
-            </div>
-
-            <p class="small text-muted">A photo alone cannot confirm the cause. Try one fix at a time.</p>
-        }
-
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <a asp-action="New" class="btn btn-success">Check another print</a>
-            <a asp-action="History" class="btn btn-outline-success">View history</a>
         </div>
     </div>
 </div>

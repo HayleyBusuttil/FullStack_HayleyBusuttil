@@ -5,31 +5,31 @@
     // Green for a clean print, amber for a defect, grey if unknown
     string DefectClass(string? defect) => defect switch
     {
-        null => "bg-secondary",
-        "No Obvious Defect" => "bg-success",
-        _ => "bg-warning text-dark"
+        null => "pill",
+        "No Obvious Defect" => "pill pill-good",
+        _ => "pill pill-warn"
     };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
     <div>
-        <h1 class="mb-1">My history</h1>
-        <p class="text-muted mb-0">Every print you've checked, newest first.</p>
+        <h1>My history</h1>
+        <p>Every print you've checked, newest first.</p>
     </div>
-    <a asp-action="New" class="btn btn-success">+ New check</a>
+    <a asp-action="New" class="btn btn-primary">+ New check</a>
 </div>
 
 @if (!Model.Any())
 {
     <div class="card empty-state text-center p-5">
-        <div class="printer-icon mx-auto mb-3">
-            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <div class="icon-tile icon-tile-lg mx-auto mb-3">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 16l4-4 4 4 4-6 4 6" /><rect x="3" y="4" width="18" height="16" rx="2" />
             </svg>
         </div>
         <h2 class="h5">No checks yet</h2>
         <p class="text-muted">Upload a photo of a failed print to get your first diagnosis.</p>
-        <div><a asp-action="New" class="btn btn-success">Analyse your first print</a></div>
+        <div><a asp-action="New" class="btn btn-primary">Analyse your first print</a></div>
     </div>
 }
 else
@@ -43,20 +43,20 @@ else
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
-            <div class="card stat-card h-100 p-3">
-                <div class="text-muted small">Prints checked</div>
+            <div class="card h-100 p-4">
+                <div class="text-muted small fw-semibold">Prints checked</div>
                 <div class="stat-value">@Model.Count()</div>
             </div>
         </div>
         <div class="col-md-8">
-            <div class="card stat-card h-100 p-3">
-                <div class="text-muted small mb-2">Your most common problems</div>
+            <div class="card h-100 p-4">
+                <div class="text-muted small fw-semibold mb-2">Your most common problems</div>
                 @if (common.Any())
                 {
                     <div class="d-flex flex-wrap gap-2">
                         @foreach (var g in common)
                         {
-                            <span class="badge rounded-pill bg-warning text-dark fs-6 fw-normal">@g.Key × @g.Count()</span>
+                            <span class="pill pill-warn">@g.Key × @g.Count()</span>
                         }
                     </div>
                 }
@@ -68,23 +68,22 @@ else
         </div>
     </div>
 
-    <div class="card">
-        <div class="list-group list-group-flush history-list">
+    <div class="card p-4">
+        <h2 class="card-title-lg mb-2">Recent checks</h2>
+        <div class="check-list">
             @foreach (var c in Model)
             {
-                <a asp-action="Details" asp-route-id="@c.Id" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
-                    <img src="@CloudinaryUrls.Thumbnail(c.ImageUrl)" class="history-thumb rounded-3" alt="Print photo" />
+                <a asp-action="Details" asp-route-id="@c.Id" class="check-row">
+                    <img src="@CloudinaryUrls.Thumbnail(c.ImageUrl)" class="check-thumb" alt="Print photo" />
                     <div class="flex-grow-1 min-w-0">
-                        <span class="badge @DefectClass(c.Defect) mb-1">@(c.Defect ?? "Unknown")</span>
+                        <div class="check-name">@(c.Defect ?? "Unknown")</div>
                         <div class="small text-muted text-truncate">
                             @(c.Filament ?? "Unknown filament") · @(c.Printer?.Name ?? "No printer")
                         </div>
                     </div>
-                    <div class="text-muted small text-end d-none d-sm-block">
-                        @c.CreatedAt.ToLocalTime().ToString("d MMM yyyy")<br />
-                        @c.CreatedAt.ToLocalTime().ToString("HH:mm")
-                    </div>
-                    <span class="text-muted fs-5">&rsaquo;</span>
+                    <span class="@DefectClass(c.Defect) d-none d-md-inline-flex">@(c.Defect == null ? "Unknown" : c.Defect == "No Obvious Defect" ? "Clean" : "Defect")</span>
+                    <div class="check-date d-none d-sm-block">@c.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</div>
+                    <span class="btn btn-sm btn-outline-secondary">View result</span>
                 </a>
             }
         </div>

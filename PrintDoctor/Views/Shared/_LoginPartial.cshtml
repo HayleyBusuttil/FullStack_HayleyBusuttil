@@ -2,25 +2,27 @@
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav align-items-sm-center gap-sm-2">
+<!-- Account links at the bottom of the sidebar -->
+<div class="side-account">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a class="nav-link user-pill" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage your account">@User.Identity?.Name</a>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="btn btn-sm btn-outline-secondary">Log out</button>
-        </form>
-    </li>
+    <a class="side-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage your account">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+        <span class="text-truncate">@User.Identity?.Name</span>
+    </a>
+    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+        <button type="submit" class="side-link w-100">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></svg>
+            Log out
+        </button>
+    </form>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-    </li>
-    <li class="nav-item">
-        <a class="btn btn-sm btn-success" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
-    </li>
+    <a class="side-link" asp-area="Identity" asp-page="/Account/Login">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4" /><path d="M14 8l4 4-4 4" /><path d="M18 12H8" /></svg>
+        Log in
+    </a>
+    <a class="btn btn-primary w-100 mt-2" asp-area="Identity" asp-page="/Account/Register">Sign up</a>
 }
-</ul>
+</div>

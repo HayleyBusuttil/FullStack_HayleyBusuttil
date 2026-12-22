@@ -3,7 +3,7 @@
     ViewData["Title"] = "My printers";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
     <div>
         <h1 class="mb-1">My printers</h1>
         <p class="text-muted mb-0">PrintDoctor uses your printer and nozzle size to tailor its fixes.</p>
@@ -30,7 +30,7 @@ else
         @foreach (var p in Model)
         {
             <div class="col-sm-6 col-lg-4">
-                <div class="card printer-card h-100">
+                <div class="card printer-card lift h-100">
                     <div class="card-body">
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <div class="printer-icon">

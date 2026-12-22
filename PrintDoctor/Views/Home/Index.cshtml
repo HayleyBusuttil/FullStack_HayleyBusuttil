@@ -1,77 +1,89 @@
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Overview";
 }
 
-<section class="hero rounded-4 p-4 p-md-5 mb-5">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <span class="badge rounded-pill badge-soft mb-3">AI help for failed 3D prints</span>
-            <h1 class="display-5 fw-bold mb-3">Find out why your print failed.</h1>
-            <p class="lead text-muted mb-4">
+<div class="page-head">
+    <h1>Print diagnostics</h1>
+    <p>Find defects and improve your next print.</p>
+</div>
+
+<!-- Hero card: text on the left, scanner illustration on the right -->
+<div class="card hero-card mb-4">
+    <div class="row g-0 align-items-stretch">
+        <div class="col-lg-7 p-4 p-md-5">
+            <span class="pill pill-accent mb-3">AI help for failed 3D prints</span>
+            <h2 class="hero-title">Find out why your print failed.</h2>
+            <p class="text-muted fs-5 mb-4">
                 Upload a photo of a failed print. PrintDoctor tells you what went wrong, why it happened,
                 and exactly what to change next time.
             </p>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a asp-controller="PrintChecks" asp-action="New" class="btn btn-success btn-lg me-2">Check a print</a>
-                <a asp-controller="PrintChecks" asp-action="History" class="btn btn-outline-success btn-lg">My history</a>
+                <a asp-controller="PrintChecks" asp-action="New" class="btn btn-primary btn-lg me-2">Run a new check</a>
+                <a asp-controller="PrintChecks" asp-action="History" class="btn btn-outline-secondary btn-lg">View history</a>
             }
             else
             {
-                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-success btn-lg me-2">Get started</a>
-                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-success btn-lg">Log in</a>
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg me-2">Get started</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">Log in</a>
             }
         </div>
         <div class="col-lg-5">
-            <div class="card hero-card p-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 class="h4 mb-0">Stringing</h2>
-                    <span class="badge bg-success">Confidence: High</span>
+            <!-- A vase prints itself layer by layer, then a scan line finds the faulty layer -->
+            <div class="scanner" aria-hidden="true">
+                <div class="scanner-label">Scanning layer 7</div>
+                <div class="scanner-tag">Layer shift detected</div>
+                <div class="print-stage">
+                    <div class="layer"></div><div class="layer"></div><div class="layer"></div>
+                    <div class="layer"></div><div class="layer"></div><div class="layer"></div>
+                    <div class="layer layer-bad"></div><div class="layer"></div><div class="layer"></div>
                 </div>
-                <p class="text-muted small mb-3">Thin plastic threads between the towers.</p>
-                <div class="fw-semibold small mb-1">Fix it</div>
-                <ol class="small mb-0 ps-3">
-                    <li>Increase retraction to 0.8 mm</li>
-                    <li>Lower nozzle temperature by 5–10 °C</li>
-                    <li>Dry your filament</li>
-                </ol>
+                <div class="scan-line"></div>
             </div>
         </div>
     </div>
-</section>
+</div>
 
-<h2 class="h4 mb-3">How it works</h2>
-<div class="row g-3 mb-5">
+<h2 class="section-title">How it works</h2>
+<div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card step-card h-100 p-4">
-            <div class="step-number">1</div>
-            <h3 class="h6 fw-bold">Snap a photo</h3>
+        <div class="card h-100 p-4">
+            <div class="icon-tile mb-3">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            </div>
+            <h3 class="h6 fw-bold">1. Snap a photo</h3>
             <p class="text-muted small mb-0">Take a clear, well-lit photo of the failed print, close up on the problem.</p>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card step-card h-100 p-4">
-            <div class="step-number">2</div>
-            <h3 class="h6 fw-bold">Get a diagnosis</h3>
+        <div class="card h-100 p-4">
+            <div class="icon-tile mb-3">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            </div>
+            <h3 class="h6 fw-bold">2. Get a diagnosis</h3>
             <p class="text-muted small mb-0">The AI names the defect, explains the cause and suggests 2–3 concrete fixes.</p>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card step-card h-100 p-4">
-            <div class="step-number">3</div>
-            <h3 class="h6 fw-bold">Learn your patterns</h3>
+        <div class="card h-100 p-4">
+            <div class="icon-tile mb-3">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M22 20H2" /></svg>
+            </div>
+            <h3 class="h6 fw-bold">3. Learn your patterns</h3>
             <p class="text-muted small mb-0">Your history shows which problems keep coming back, per printer.</p>
         </div>
     </div>
 </div>
 
-<h2 class="h4 mb-3">Problems it can spot</h2>
-<div class="d-flex flex-wrap gap-2">
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Stringing</span>
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Warping</span>
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Layer shift</span>
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Under-extrusion</span>
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Spaghetti</span>
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Elephant's foot</span>
-    <span class="badge rounded-pill badge-soft fs-6 fw-normal">Poor bed adhesion</span>
+<div class="card p-4">
+    <h2 class="section-title mb-3">Problems it can spot</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="pill">Stringing</span>
+        <span class="pill">Warping</span>
+        <span class="pill">Layer shift</span>
+        <span class="pill">Under-extrusion</span>
+        <span class="pill">Spaghetti</span>
+        <span class="pill">Elephant's foot</span>
+        <span class="pill">Poor bed adhesion</span>
+    </div>
 </div>

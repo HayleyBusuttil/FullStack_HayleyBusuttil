@@ -4,66 +4,68 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - PrintDoctor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/PrintDoctor.styles.css" asp-append-version="true" />
 </head>
 <body>
     @{
-        // Used to highlight the page you're on in the navbar
+        // Used to highlight the page you're on in the sidebar
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
         var action = ViewContext.RouteData.Values["action"]?.ToString();
         string Active(string c, string? a = null) =>
             controller == c && (a == null || action == a) ? "active" : "";
     }
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom app-navbar mb-4">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="brand-mark">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 3v18" /><path d="M3 12h18" />
-                        </svg>
-                    </span>
-                    PrintDoctor
+
+    <div class="app-shell">
+        <!-- Sidebar: logo, page links, account links at the bottom -->
+        <aside class="sidebar">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M3 7l9 5 9-5" /><path d="M12 12v10" />
+                </svg>
+                PrintDoctor
+            </a>
+
+            <nav class="side-nav">
+                <a class="side-link @Active("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></svg>
+                    Overview
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1 ms-sm-4">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("PrintChecks", "New")" asp-area="" asp-controller="PrintChecks" asp-action="New">New check</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("PrintChecks", "History")" asp-area="" asp-controller="PrintChecks" asp-action="History">History</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Printers")" asp-area="" asp-controller="Printers" asp-action="List">Printers</a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="side-link @Active("PrintChecks", "New")" asp-area="" asp-controller="PrintChecks" asp-action="New">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+                        New check
+                    </a>
+                    <a class="side-link @Active("PrintChecks", "History")" asp-area="" asp-controller="PrintChecks" asp-action="History">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                        History
+                    </a>
+                    <a class="side-link @Active("Printers")" asp-area="" asp-controller="Printers" asp-action="List">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 8h18" /><path d="M10 8v4l2 2 2-2V8" /></svg>
+                        Printers
+                    </a>
+                }
+            </nav>
 
-    <div class="container">
-        <main role="main" class="pb-5">
-            @RenderBody()
-        </main>
-    </div>
+            <partial name="_LoginPartial" />
+        </aside>
 
-    <footer class="border-top footer text-muted bg-white">
-        <div class="container d-flex justify-content-between">
-            <span>&copy; 2026 PrintDoctor</span>
-            <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted">Privacy</a>
+        <!-- Page content -->
+        <div class="content">
+            <main role="main">
+                @RenderBody()
+            </main>
+            <footer class="footer text-muted">
+                <span>&copy; 2026 PrintDoctor</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted">Privacy</a>
+            </footer>
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
